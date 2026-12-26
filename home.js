@@ -245,6 +245,17 @@ function showViewInspector(view) {
   } else {
     nodes.graphInspector.append(createElement("p", "inspector-note", "当前在公开索引中保留标题与关系。"));
   }
+
+  const notedEdges = radarData.judgmentConnections.filter((edge) =>
+    edge.note && (edge.source === view.id || edge.target === view.id)
+  );
+  notedEdges.forEach((edge) => {
+    const peer = getView(edge.source === view.id ? edge.target : edge.source);
+    if (!peer) return;
+    const label = createElement(peer.url ? "a" : "span", "inspector-item", "相关观点：" + peer.title);
+    if (peer.url) label.href = peer.url;
+    nodes.graphInspector.append(label, createElement("p", "inspector-note", edge.note));
+  });
 }
 
 function renderThemeGraph() {
@@ -394,6 +405,7 @@ function renderJudgmentGraph() {
       transform: `translate(${x} ${y})`,
       "aria-label": `${view.id} ${view.title}`,
     });
+    group.setAttribute("data-view-id", view.id);
     group.style.setProperty("--node-color", theme.color);
     group.append(
       createSvg("rect", {
@@ -428,7 +440,14 @@ function renderJudgmentGraph() {
     nodes.graph.append(group);
   });
 
-  showThemeInspector(theme);
+  const requestedViewId = new URLSearchParams(window.location.search).get("view");
+  const requestedView = views.find((view) => view.id === requestedViewId);
+  if (requestedView) {
+    showViewInspector(requestedView);
+    nodes.graph.querySelector('[data-view-id="' + requestedView.id + '"]')?.classList.add("is-open");
+  } else {
+    showThemeInspector(theme);
+  }
 }
 
 function renderGraph() {
@@ -546,13 +565,21 @@ function render(data) {
   renderMetrics();
   renderThemes();
   setupGraphSelect();
-  renderGraph();
+  const params = new URLSearchParams(window.location.search);
+  const requestedTheme = getTheme(params.get("theme"));
+  if (params.get("graph") === "judgments" && requestedTheme) {
+    selectedThemeId = requestedTheme.id;
+    nodes.graphThemeSelect.value = selectedThemeId;
+    setGraphMode("judgments");
+  } else {
+    renderGraph();
+  }
   renderViews();
   setupInteractions();
   setupReveal();
 }
 
-fetch("./data/judgments.json")
+fetch("./data/judgments.json?v=20261120")
   .then((response) => {
     if (!response.ok) throw new Error("Failed to load judgment data");
     return response.json();
