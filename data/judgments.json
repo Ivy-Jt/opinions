@@ -1,5 +1,5 @@
 {
-  "snapshotDate": "2026-08-23",
+  "snapshotDate": "2026-11-20",
   "views": [
     {"id":"V001","title":"爆论的底层认知动作只有两类：归纳与推翻","themeIds":["T001"],"published":false},
     {"id":"V002","title":"AI时代真正竞争的，不是人，而是认知系统","themeIds":["T002","T003","T008"],"published":true,"url":"./v002.html"},
@@ -16,7 +16,7 @@
     {"id":"V014","title":"未成之事宜保密，未熟之见需碰撞","themeIds":["T009"],"published":true,"url":"./v014.html"},
     {"id":"V017","title":"高质量洞察不会终结问题，而会扩大地图","themeIds":["T001"],"published":false},
     {"id":"V018","title":"AI时代，人的职责正在从执行者迁移为系统设计者","themeIds":["T008"],"published":true,"url":"./v018.html"},
-    {"id":"V019","title":"AI的不可靠不是均匀分布的","themeIds":["T008"],"published":true,"url":"./v019.html"},
+    {"id":"V019","title":"AI的不可靠不是均匀分布的","themeIds":["T008","T009"],"published":true,"url":"./v019.html"},
     {"id":"V020","title":"AI工具的成本问题，往往先是产品机制未被摸清的问题","themeIds":["T008","T009"],"published":false},
     {"id":"V022","title":"AI时代真正不能外包的，不是任务，而是能力生成操作","themeIds":["T008"],"published":false},
     {"id":"V023","title":"AI时代最危险的错觉，是把系统表现当成个人能力","themeIds":["T002","T008"],"published":false},
@@ -57,6 +57,7 @@
     {"source":"V025","target":"V011","label":"沟通应用"},
     {"source":"V012","target":"V013","label":"生产与推理"},
     {"source":"V012","target":"V014","label":"生命周期"},
+    {"source":"V012","target":"V019","label":"适用条件","note":"知识库如果只留下成功结论，没有留下当时适用的条件，AI 即使准确找到了那条经验，也可能把它套到不合适的场景。"},
     {"source":"V013","target":"V018","label":"角色互补"},
     {"source":"V002","target":"V003","label":"系统韧性"},
     {"source":"V002","target":"V018","label":"系统角色"},
