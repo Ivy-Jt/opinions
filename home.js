@@ -1,7 +1,7 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const fallbackData = {
-  snapshotDate: "2026-08-23",
+  snapshotDate: document.querySelector("#snapshot-date").textContent,
   views: [],
   themes: [],
   themeConnections: [],
@@ -352,9 +352,15 @@ function judgmentLayout(views) {
   const radiusX = views.length > 8 ? 430 : 360;
   const radiusY = views.length > 8 ? 260 : 220;
 
-  views.forEach((view, index) => {
-    const angle = -Math.PI / 2 + (index * Math.PI * 2) / views.length;
-    positions[view.id] = [
+  // Keep the three T009 links around the rim so the hub cannot hide a label.
+  const rim = ["V012", "V014", "V020", "V019"];
+  const ids = views.map((view) => view.id);
+  const order = selectedThemeId === "T009" && ids.length === rim.length && rim.every((id) => ids.includes(id))
+    ? rim
+    : ids;
+  order.forEach((id, index) => {
+    const angle = -Math.PI / 2 + (index * Math.PI * 2) / order.length;
+    positions[id] = [
       center[0] + Math.cos(angle) * radiusX,
       center[1] + Math.sin(angle) * radiusY,
     ];
@@ -577,6 +583,10 @@ function render(data) {
   renderViews();
   setupInteractions();
   setupReveal();
+  // The theme grid above the graph only reaches its full height after the data loads.
+  if (requestedTheme && params.get("graph") === "judgments" && window.location.hash === "#graph") {
+    document.querySelector("#graph").scrollIntoView({ behavior: "instant", block: "start" });
+  }
 }
 
 fetch("./data/judgments.json?v=20261120")
