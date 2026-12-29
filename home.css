@@ -252,6 +252,24 @@ a {
   font-size: 0.88rem;
 }
 
+#cross-link,
+.cross-link,
+.cross-head a {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+#cross-link {
+  white-space: nowrap;
+}
+
+.cross-link {
+  display: block;
+  padding-block: 14px;
+  font-size: 0.84rem;
+}
+
 .section {
   margin-top: 18px;
   padding: 30px;
@@ -430,10 +448,13 @@ a {
   gap: 12px;
 }
 
+#graph [hidden] {
+  display: none;
+}
+
+.cross-graph,
 .graph-stage {
   min-width: 0;
-  min-height: 620px;
-  overflow: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background-color: #fbfcfd;
@@ -441,6 +462,192 @@ a {
     linear-gradient(#e8edf2 1px, transparent 1px),
     linear-gradient(90deg, #e8edf2 1px, transparent 1px);
   background-size: 32px 32px;
+}
+
+.graph-stage {
+  min-height: 620px;
+  overflow: auto;
+}
+
+.cross-graph {
+  padding: clamp(16px, 3vw, 40px);
+}
+
+.cross-pair {
+  display: grid;
+  grid-template-columns: 1fr clamp(116px, 15vw, 200px) 1fr;
+}
+
+.cross-pair + .cross-pair {
+  margin-top: 24px;
+}
+
+.cross-node {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 20px;
+  background: white;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(23, 32, 51, 0.05);
+}
+
+.cross-head,
+.cross-themes {
+  display: flex;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.cross-head {
+  justify-content: space-between;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.cross-head a {
+  padding: 10px 0 10px 8px;
+  margin: -10px 0;
+  letter-spacing: 0;
+}
+
+.cross-node h3 {
+  margin: 8px 0 12px;
+  line-height: 1.5;
+  font-size: 1.1rem;
+  text-wrap: balance;
+}
+
+.cross-node h3 span {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cross-themes {
+  margin-top: auto;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.cross-themes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  color: #45546a;
+  text-decoration: underline;
+  text-decoration-color: #c4ced8;
+  text-underline-offset: 3px;
+}
+
+.cross-themes a::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--theme-color);
+}
+
+.cross-themes a:is(:hover, :focus-visible) {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+
+.cross-edge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #344963;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.cross-edge::before,
+.cross-edge::after {
+  content: "";
+  position: absolute;
+}
+
+.cross-edge::before {
+  width: 100%;
+  height: 2px;
+  background: #7087a1;
+}
+
+.cross-edge::after {
+  right: 0;
+  border: 6px solid transparent;
+  border-left: 10px solid #7087a1;
+  border-right: 0;
+}
+
+.cross-edge span {
+  position: relative;
+  padding: 4px 10px;
+  background: #edf3fa;
+  border: 1px solid #c4d3e4;
+  border-radius: 20px;
+}
+
+@media (max-width: 760px) {
+  .cross-graph {
+    padding: 10px;
+    background-size: 24px 24px;
+  }
+
+  .cross-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cross-pair + .cross-pair {
+    margin-top: 18px;
+  }
+
+  .cross-node {
+    padding: 10px 12px 4px;
+  }
+
+  .cross-node h3 {
+    margin: 4px 0 0;
+    font-size: 0.96rem;
+  }
+
+  .cross-themes {
+    gap: 0 12px;
+    font-size: 0.78rem;
+  }
+
+  .cross-themes a {
+    min-height: 36px;
+  }
+
+  .cross-edge {
+    height: 44px;
+    justify-items: start;
+    padding-left: 44px;
+    font-size: 0.82rem;
+  }
+
+  .cross-edge::before {
+    left: 25px;
+    width: 2px;
+    height: 100%;
+  }
+
+  .cross-edge::after {
+    left: 20px;
+    right: auto;
+    bottom: 0;
+    border: 6px solid transparent;
+    border-top: 10px solid #7087a1;
+    border-bottom: 0;
+  }
+
+  .cross-edge span {
+    padding: 2px 8px;
+  }
 }
 
 #knowledge-graph {
@@ -949,6 +1156,12 @@ a.inspector-item:hover {
 
   .segmented-control button {
     flex: 1;
+  }
+
+  .graph-mode {
+    padding-inline: 4px;
+    min-height: 40px;
+    white-space: nowrap;
   }
 
   .metric-grid article {

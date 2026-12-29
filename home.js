@@ -16,6 +16,10 @@ const nodes = {
   publishedCount: document.querySelector("#published-count"),
   themeGrid: document.querySelector("#theme-grid"),
   graph: document.querySelector("#knowledge-graph"),
+  graphLayout: document.querySelector(".graph-layout"),
+  crossGraph: document.querySelector("#cross-graph"),
+  crossLink: document.querySelector("#cross-link"),
+  featuredRelation: document.querySelector("#featured-relation"),
   graphCaption: document.querySelector("#graph-caption"),
   graphInspector: document.querySelector("#graph-inspector"),
   graphModeButtons: document.querySelectorAll("[data-graph-mode]"),
@@ -54,6 +58,7 @@ const mobileThemeLayout = {
 const mobileGraphMedia = window.matchMedia("(max-width: 680px)");
 
 let radarData = fallbackData;
+let crossConnections = [];
 let graphMode = "themes";
 let selectedThemeId = "T001";
 let viewFilter = "all";
@@ -91,6 +96,11 @@ function renderMetrics() {
   nodes.themeCount.textContent = radarData.themes.length;
   nodes.connectionCount.textContent = radarData.judgmentConnections.length;
   nodes.publishedCount.textContent = radarData.views.filter((view) => view.published).length;
+  const across = crossConnections.length;
+  document.querySelector("#relation-summary").hidden = !across;
+  document.querySelector("#shared-count").textContent =
+    `${radarData.judgmentConnections.length - across} 条关联在同一主题内，另有`;
+  nodes.crossLink.textContent = `${across} 条跨主题关联 →`;
 }
 
 function activateTheme(themeId, openGraph = true) {
@@ -102,11 +112,9 @@ function activateTheme(themeId, openGraph = true) {
     element.classList.toggle("is-selected", element.dataset.themeId === themeId);
   });
 
+  selectGraphMode("judgments");
   if (openGraph) {
-    setGraphMode("judgments");
     document.querySelector("#graph").scrollIntoView({ behavior: "smooth", block: "start" });
-  } else {
-    renderGraph();
   }
 
   renderViews();
@@ -255,6 +263,58 @@ function showViewInspector(view) {
     const label = createElement(peer.url ? "a" : "span", "inspector-item", "相关观点：" + peer.title);
     if (peer.url) label.href = peer.url;
     nodes.graphInspector.append(label, createElement("p", "inspector-note", edge.note));
+  });
+
+  crossConnections.forEach(({ source, target, label }) => {
+    if (source !== view.id && target !== view.id) return;
+    const link = createElement("a", "cross-link", `跨主题 · ${source} → ${target} · ${label}`);
+    link.href = nodes.crossLink.href;
+    nodes.graphInspector.append(link);
+  });
+}
+
+function crossNode(view) {
+  const node = createElement("div", "cross-node");
+  const header = createElement("div", "cross-head");
+  header.append(createElement("strong", "", view.id));
+  if (view.published && view.url) {
+    const read = createElement("a", "", "展开阅读 →");
+    read.href = view.url;
+    read.setAttribute("aria-label", `展开阅读 ${view.id}`);
+    header.append(read);
+  }
+  const themes = createElement("div", "cross-themes");
+  view.themeIds.forEach((id) => {
+    const theme = getTheme(id);
+    if (!theme) return;
+    const link = createElement("a", "", theme.name);
+    link.href = `./index.html?graph=judgments&theme=${id}&view=${view.id}#graph`;
+    link.style.setProperty("--theme-color", theme.color);
+    link.setAttribute("aria-label", `在${id} ${theme.name}中查看 ${view.id}`);
+    themes.append(link);
+  });
+  const title = createElement("h3");
+  // Prefer clause boundaries to splitting a short Chinese phrase across lines.
+  for (const part of view.title.match(/[^，]+，?|，/g) || []) {
+    title.append(createElement("span", "", part));
+  }
+  node.append(header, title, themes);
+  return node;
+}
+
+function renderCrossGraph() {
+  nodes.graphCaption.textContent = crossConnections.length
+    ? "沿箭头看观点之间的联系，点主题名查看原图。"
+    : "当前没有跨主题关联。";
+  nodes.crossGraph.replaceChildren();
+  crossConnections.forEach(({ source, target, label }) => {
+    const pair = createElement("div", "cross-pair");
+    pair.setAttribute("role", "group");
+    pair.setAttribute("aria-label", `${source} 通过${label}指向 ${target}`);
+    const edge = createElement("div", "cross-edge");
+    edge.append(createElement("span", "", label));
+    pair.append(crossNode(getView(source)), edge, crossNode(getView(target)));
+    nodes.crossGraph.append(pair);
   });
 }
 
@@ -457,6 +517,15 @@ function renderJudgmentGraph() {
 }
 
 function renderGraph() {
+  const cross = graphMode === "cross";
+  nodes.crossGraph.hidden = !cross;
+  nodes.graphLayout.hidden = cross;
+  nodes.featuredRelation.hidden = cross;
+  nodes.graphThemeSelect.parentElement.hidden = cross;
+  if (cross) {
+    renderCrossGraph();
+    return;
+  }
   nodes.graph.innerHTML = "";
   nodes.graph.dataset.mode = graphMode;
   addGraphDefinitions();
@@ -471,7 +540,9 @@ function renderGraph() {
 function setGraphMode(mode) {
   graphMode = mode;
   nodes.graphModeButtons.forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.graphMode === mode);
+    const active = button.dataset.graphMode === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
   });
   nodes.graphThemeSelect.disabled = mode !== "judgments";
   renderGraph();
@@ -523,9 +594,23 @@ function renderViews() {
   nodes.clearTheme.hidden = !selectedViewTheme;
 }
 
+function selectGraphMode(mode) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("view");
+  url.searchParams.delete("theme");
+  url.searchParams.set("graph", mode);
+  if (mode === "judgments") url.searchParams.set("theme", selectedThemeId);
+  url.hash = "graph";
+  history.replaceState(null, "", url);
+  setGraphMode(mode);
+}
+
 function setupInteractions() {
   nodes.graphModeButtons.forEach((button) => {
-    button.addEventListener("click", () => setGraphMode(button.dataset.graphMode));
+    button.addEventListener("click", () => {
+      const mode = button.dataset.graphMode;
+      if (mode !== graphMode) selectGraphMode(mode);
+    });
   });
   nodes.graphThemeSelect.addEventListener("change", () => activateTheme(nodes.graphThemeSelect.value, false));
 
@@ -542,7 +627,9 @@ function setupInteractions() {
     document.querySelectorAll(".theme-card").forEach((card) => card.classList.remove("is-selected"));
     renderViews();
   });
-  mobileGraphMedia.addEventListener("change", () => renderGraph());
+  mobileGraphMedia.addEventListener("change", () => {
+    if (graphMode !== "cross") renderGraph();
+  });
 }
 
 function setupReveal() {
@@ -568,23 +655,31 @@ function setupReveal() {
 
 function render(data) {
   radarData = data;
+  // Classify each directed edge once, including views that belong to multiple themes.
+  crossConnections = data.judgmentConnections.filter(({ source, target }) => {
+    const from = getView(source);
+    const to = getView(target);
+    return from && to && !from.themeIds.some((id) => to.themeIds.includes(id));
+  });
   renderMetrics();
   renderThemes();
   setupGraphSelect();
   const params = new URLSearchParams(window.location.search);
   const requestedTheme = getTheme(params.get("theme"));
-  if (params.get("graph") === "judgments" && requestedTheme) {
+  if (params.get("graph") === "cross") {
+    setGraphMode("cross");
+  } else if (params.get("graph") === "judgments" && requestedTheme) {
     selectedThemeId = requestedTheme.id;
     nodes.graphThemeSelect.value = selectedThemeId;
     setGraphMode("judgments");
   } else {
-    renderGraph();
+    setGraphMode("themes");
   }
   renderViews();
   setupInteractions();
   setupReveal();
   // The theme grid above the graph only reaches its full height after the data loads.
-  if (requestedTheme && params.get("graph") === "judgments" && window.location.hash === "#graph") {
+  if (window.location.hash === "#graph") {
     document.querySelector("#graph").scrollIntoView({ behavior: "instant", block: "start" });
   }
 }
