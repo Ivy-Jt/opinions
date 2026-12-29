@@ -8,9 +8,9 @@
       name="description"
       content="Judgment Lab 的公开观点索引：从长期主题进入，查看判断之间的演化与关联。"
     />
-    <link rel="stylesheet" href="./home.css" />
+    <link rel="stylesheet" href="./home.css?v=20261230-cross" />
     <link rel="stylesheet" href="./site-shell.css?v=20260827" />
-    <script src="./home.js?v=20261120-graph2" defer></script>
+    <script src="./home.js?v=20261230-cross" defer></script>
   </head>
   <body>
     <main class="page-shell">
@@ -62,7 +62,10 @@
               <span>可读单页</span>
             </article>
           </div>
-          <p class="snapshot-note">主题负责提出长期问题，观点负责给出阶段判断，关联负责保留它们如何继续生长。</p>
+          <p class="snapshot-note" id="relation-summary" hidden>
+            <span id="shared-count"></span>
+            <a href="./index.html?graph=cross#graph" id="cross-link">查看跨主题关联 →</a>
+          </p>
         </section>
       </header>
 
@@ -86,11 +89,12 @@
           <p id="graph-caption">先看主题之间如何衔接，再进入单一主题观察内部观点。</p>
         </div>
 
-        <p><a href="./index.html?graph=judgments&amp;theme=T009&amp;view=V012#graph">新关联：知识库的输入和 AI 的可靠性 →</a></p>
+        <p id="featured-relation"><a href="./index.html?graph=judgments&amp;theme=T009&amp;view=V012#graph">新关联：知识库的输入和 AI 的可靠性 →</a></p>
         <div class="graph-toolbar" aria-label="图谱控制">
           <div class="segmented-control" role="group" aria-label="图谱模式">
             <button class="graph-mode is-active" type="button" data-graph-mode="themes">主题关系</button>
             <button class="graph-mode" type="button" data-graph-mode="judgments">观点关系</button>
+            <button class="graph-mode" type="button" data-graph-mode="cross" aria-controls="cross-graph">跨主题</button>
           </div>
           <label class="theme-select-label" for="graph-theme-select">
             <span>主题</span>
@@ -98,6 +102,7 @@
           </label>
         </div>
 
+        <div id="cross-graph" class="cross-graph" role="region" aria-label="跨主题观点关系图" hidden></div>
         <div class="graph-layout">
           <div class="graph-stage" tabindex="0" aria-label="交互式观点关系图谱">
             <svg id="knowledge-graph" viewBox="0 0 1120 680" role="img" aria-labelledby="graph-title graph-desc">

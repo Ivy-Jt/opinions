@@ -8,7 +8,7 @@ An interactive map of judgment themes, individual views, and the relationships b
 
 - 25 mature judgments
 - 9 long-term themes
-- 21 judgment relationships
+- 22 judgment relationships (20 within a shared theme and [2 across themes](https://ivy-jt.github.io/opinions/index.html?graph=cross#graph))
 - 9 readable briefs
 
 ## Site Structure
